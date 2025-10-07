@@ -1,0 +1,27 @@
+{
+  "name": "psychology_reports_frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "animate.css": "^4.1.1",
+    "moment": "^2.30.1",
+    "pinia": "^3.0.1",
+    "sortablejs": "^1.15.6",
+    "vue": "^3.5.13",
+    "vue-advanced-cropper": "^2.8.9",
+    "vue-router": "^4.5.0",
+    "vuetify": "^3.8.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.3",
+    "vite": "^6.2.4",
+    "vite-plugin-mkcert": "^1.17.8",
+    "vite-plugin-vue-devtools": "^7.7.2"
+  }
+}
