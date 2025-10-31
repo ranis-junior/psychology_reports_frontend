@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http://127.0.0.1:8000'; // Substitua pela sua URL base
+import {API_BASE_URL} from '@/globals.js'
+
 let refreshTokenPromise = null;
 
 // Interceptor para adicionar o token JWT antes da requisição

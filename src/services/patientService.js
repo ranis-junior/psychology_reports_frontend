@@ -13,7 +13,7 @@ export const PatientService = {
         });
     },
     async savePatient(patient) {
-        return await httpClient.post('/api/patients', JSON.stringify(patient), {
+        return await httpClient.post('/api/patients/', JSON.stringify(patient), {
             'Content-Type': 'application/json',
         });
     },

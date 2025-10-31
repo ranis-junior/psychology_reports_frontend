@@ -23,10 +23,24 @@ onMounted(async () => {
   if (props.idPatient) {
     loadingPatient.value = true
     try {
-      await loadPatientById(props.idPatient)
-      await loadPatientRecordFromIdPatient(props.idPatient)
-      await loadIdadiDomains()
-      await loadIdadiFromIdPatient(props.idPatient)
+      const calls = [
+        loadPatientById(props.idPatient),
+        loadPatientRecordFromIdPatient(props.idPatient),
+        loadIdadiDomains(),
+        loadIdadiFromIdPatient(props.idPatient),
+      ]
+      const results = await Promise.allSettled(calls)
+      for (const result of results) {
+        if (result.status === 'rejected') {
+          const error = result.reason
+          if (error.status !== 404) {
+            console.error(error)
+            errorAlertPatientRecord.value = true
+            errorCode.value = error.status
+            console.error(error)
+          }
+        }
+      }
     } catch (error) {
       if (error.status !== 404) {
         console.log(error)
@@ -380,7 +394,8 @@ const generateIdadiReport = async () => {
       </v-btn>
       <v-dialog max-width="500">
         <template v-slot:activator="{ props: activatorProps }">
-          <v-btn v-bind="activatorProps" append-icon="mdi-trash-can" density="compact" color="red" rounded
+          <v-btn :disabled="!patient.id" v-bind="activatorProps" append-icon="mdi-trash-can" density="compact"
+                 color="red" rounded
                  variant="outlined">
             <h3>Excluir Paciente</h3>
           </v-btn>

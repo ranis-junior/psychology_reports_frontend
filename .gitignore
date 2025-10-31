@@ -1,5 +1,7 @@
 # Logs
 logs
+.env*
+nginx.conf
 *.log
 *-lock.json
 npm-debug.log*

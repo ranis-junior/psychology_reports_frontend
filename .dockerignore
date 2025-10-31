@@ -1,0 +1,9 @@
+node_modules
+dist
+*.lock
+*-lock.json
+*.md
+.idea
+.vscode
+.git
+.gitignore

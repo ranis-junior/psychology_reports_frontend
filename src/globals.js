@@ -1,3 +1,2 @@
-export const baseApiUrl = `http://${process.env.VUE_APP_BASE_API_URL}:5000/`
-
-export default {baseApiUrl}
+const API_BASE_URL = import.meta.env.VITE_BASE_URL || '';
+export {API_BASE_URL}
