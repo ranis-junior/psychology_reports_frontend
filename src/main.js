@@ -6,7 +6,6 @@ import {createPinia} from 'pinia'
 // vuetify
 import 'vuetify/styles'
 import {createVuetify} from 'vuetify'
-import {VFileUpload} from 'vuetify/labs/components'
 import {aliases, mdi} from 'vuetify/iconsets/mdi'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
@@ -17,7 +16,6 @@ import 'animate.css'
 const vuetify = createVuetify({
     components: {
         ...components,
-        VFileUpload
     },
     directives,
     icons: {

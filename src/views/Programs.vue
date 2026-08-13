@@ -135,7 +135,7 @@ onMounted(async () => {
     await loadProgramsFromPsychologistId(1)
   } catch (error) {
     if (error.status !== 404) {
-      console.log(error)
+      console.error(error)
     }
   }
 })
@@ -155,7 +155,7 @@ const removeFile = async (index) => {
       await loadProgramsFromPsychologistId(1)
     } catch (error) {
       if (error.status !== 404) {
-        console.log(error)
+        console.error(error)
         errorAlertPatientRecord.value = true
         errorCode.value = error.status
       }
@@ -278,7 +278,7 @@ const uploadImagesAndGeneratePDF = async () => {
     await loadProgramsFromPsychologistId(1)
 
   } catch (error) {
-    console.log(error)
+    console.error(error)
     errorAlert.value = true
     errorCode.value = error.status
     throw error

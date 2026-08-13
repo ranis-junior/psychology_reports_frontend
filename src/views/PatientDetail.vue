@@ -1,5 +1,5 @@
 <script setup>
-import {onBeforeUnmount, onMounted, reactive, ref, watch} from "vue"
+import {onBeforeUnmount, onMounted, reactive, ref, watch, shallowRef} from "vue"
 import {usePatients} from '@/stores/patients'
 import {usePatientRecords} from '@/stores/patientRecords.js'
 import {storeToRefs} from "pinia"
@@ -11,12 +11,21 @@ import {calculateHashForPatient, downloadImageFromURL, downloadPDFFromURL} from 
 import moment from "moment"
 import {useIdadi} from "@/stores/idadi.js"
 import {useIdadiDomains} from "@/stores/idadiDomains.js"
+import IdadiFormQuestions from "@/components/IdadiFormQuestions.vue";
+import Pti from "@/views/Pti.vue";
 
 const router = useRouter()
 const props = defineProps({
   idPatient: {
     type: Number,
   },
+})
+
+onBeforeUnmount(() => {
+  patient.value = {}
+  idadi.value = {}
+  patientRecord.value = {}
+  idadiDomains.value = []
 })
 
 onMounted(async () => {
@@ -43,7 +52,7 @@ onMounted(async () => {
       }
     } catch (error) {
       if (error.status !== 404) {
-        console.log(error)
+        console.error(error)
         errorAlertPatientRecord.value = true
         errorCode.value = error.status
       }
@@ -61,12 +70,6 @@ onMounted(async () => {
   }
 })
 
-onBeforeUnmount(() => {
-  patient.value = {}
-  patientRecord.value = {}
-  idadi.value = {}
-})
-
 
 // idadi map
 const idadiValuesList = reactive([])
@@ -76,15 +79,10 @@ const idadiDomainsStore = useIdadiDomains()
 const patientsStore = usePatients()
 const patientRecordStore = usePatientRecords()
 
-let {loadIdadiFromIdPatient, updateIdadi, saveIdadi, generateReport, getStatusReport} = idadiStore
+let {loadIdadiFromIdPatient, updateIdadi, saveIdadi, generateReport, getStatusReport, deleteIdadi} = idadiStore
 let {idadi} = storeToRefs(idadiStore)
 let {loadIdadiDomains} = idadiDomainsStore
 let {idadiDomains} = storeToRefs(idadiDomainsStore)
-
-
-watch(idadi, async (newValue, _) => {
-  buildIdadiList(newValue, idadiDomains.value)
-})
 
 let {
   loadPatientById,
@@ -127,6 +125,7 @@ const patientRecordFormValid = ref(false)
 const patientFormValid = ref(false)
 
 const btnShowImageCropper = ref(null)
+const btnShowIdadiQuestionForm = shallowRef(false)
 
 // message and error alerts
 const saveAlertPatient = ref(false)
@@ -146,6 +145,10 @@ const expandedIdadiValuesRecord = ref(false)
 const patientIdToCopyFrom = ref(null)
 const profileImageUpload = ref(null)
 
+watch(idadi, async (newValue, _) => {
+  buildIdadiList(newValue, idadiDomains.value)
+})
+
 async function onSubmitPatient() {
   if (!patientFormValid.value) return
   loadingPatient.value = true
@@ -164,12 +167,15 @@ async function onSubmitPatient() {
       const imageFile = await downloadImageFromURL(getAvatarLinkForHash(hash))
       await uploadProfileImage(savedPatient.id, imageFile)
       await loadPatientById(savedPatient.id)
+      await loadIdadiDomains()
+      buildIdadiList(idadi.value, idadiDomains.value)
+      await onSubmitIdadiValues()
     } else {
       await updatePatient(patient.value)
     }
     saveAlertPatient.value = true
   } catch (error) {
-    console.log(error)
+    console.error(error)
     errorCode.value = error.status
     errorAlertPatient.value = true
   }
@@ -195,7 +201,7 @@ async function onSubmitPatientRecord() {
     saveAlertPatientRecord.value = true
   } catch (error) {
     if (error.status !== 404) {
-      console.log(error)
+      console.error(error)
       errorCode.value = error.status
       errorAlertPatientRecord.value = true
     }
@@ -214,10 +220,11 @@ async function onSubmitIdadiValues() {
       const db_idadi = {
         id: idadi.value.id,
         id_patient: patient.value.id,
+        protocol_age: idadi.value.protocol_age || 0,
         values: idadiValuesList.map(item => ({
           id: item.id,
           raw_score: item.raw_score,
-          id_domain: item.id_domain
+          id_domain: item.id_domain,
         })),
       }
       await updateIdadi(db_idadi)
@@ -236,7 +243,7 @@ async function onSubmitIdadiValues() {
     saveAlertIdadiValues.value = true
   } catch (error) {
     if (error.status !== 404) {
-      console.log(error)
+      console.error(error)
       errorCode.value = error.status
       errorAlertIdadiValues.value = true
     }
@@ -256,7 +263,7 @@ async function copyRecordFromAnotherPatient() {
     patientRecord.value = recordToCopyFrom
   } catch (error) {
     if (error.status !== 404) {
-      console.log(error)
+      console.error(error)
       errorCode.value = error.status
       errorAlertPatientRecord.value = true
     }
@@ -265,13 +272,22 @@ async function copyRecordFromAnotherPatient() {
 }
 
 async function deletePatientData() {
-  if (patientRecord.value.id) {
-    await deletePatientRecord(patientRecord.value.id)
+  try {
+    if (patientRecord.value.id) {
+      await deletePatientRecord(patientRecord.value.id)
+    }
+    if (idadi.value.id) {
+      await deleteIdadi(idadi.value.id)
+    }
+    await deletePatient(patient.value.id)
+    await router.replace({path: '/'})
+  } catch (error) {
+    if (error.status !== 404) {
+      console.error(error)
+      errorAlertPatient.value = true
+      errorCode.value = error.status
+    }
   }
-  await deletePatient(patient.value.id)
-
-  alert("Paciente excluído!")
-  await router.replace({path: '/'})
 }
 
 async function uploadProfileImageEvent({image}) {
@@ -282,7 +298,7 @@ async function uploadProfileImageEvent({image}) {
     saveAlertPatientImageProfile.value = true
   } catch (error) {
     if (error.status !== 404) {
-      console.log(error)
+      console.error(error)
       errorAlertPatientImageProfile.value = true
       errorCode.value = error.status
     }
@@ -309,7 +325,7 @@ function getAvatarLinkForHash(hash) {
 
 function buildIdadiList(idadi, domains) {
   idadiValuesList.length = 0
-  if (!idadi.id) {
+  if (!idadi.id || idadi.values.length === 0) {
     for (const domain of domains) {
       idadiValuesList.push({
         id_domain: domain.id,
@@ -349,7 +365,7 @@ const generateIdadiReport = async () => {
         }
       } catch (error) {
         if (error.status === 500) {
-          console.log(error)
+          console.error(error)
           errorAlertIdadiValues.value = true
           errorCode.value = error.status
         }
@@ -359,7 +375,7 @@ const generateIdadiReport = async () => {
     }, 1000)
   } catch (error) {
     if (error.status !== 404) {
-      console.log(error)
+      console.error(error)
       errorAlertIdadiValues.value = true
       errorCode.value = error.status
       loadingIdadiReport.value = false
@@ -482,9 +498,7 @@ const generateIdadiReport = async () => {
         <v-skeleton-loader type="card"></v-skeleton-loader>
       </div>
     </CardForm>
-    <br/>
-    <v-divider/>
-    <br/>
+    <v-divider class="my-5"/>
     <v-form v-model="patientFormValid" @submit.prevent="onSubmitPatient">
       <CardForm :loading="loadingPatient" v-model:error-alert="errorAlertPatient" v-model:save-alert="saveAlertPatient"
                 v-model:error-code="errorCode">
@@ -496,7 +510,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-text-field
                 v-model="patient.name"
-                :readonly="false"
                 :rules="[rules.required]"
                 density="comfortable"
                 label="Nome"
@@ -531,7 +544,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12" sm="6">
             <v-text-field
                 v-model="patient.mother"
-                :readonly="false"
                 density="comfortable"
                 label="Mãe"
                 variant="outlined"
@@ -542,7 +554,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12" sm="6">
             <v-text-field
                 v-model="patient.mother_profession"
-                :readonly="false"
                 density="comfortable"
                 label="Profissão da Mãe"
                 variant="outlined"
@@ -553,7 +564,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12" sm="6">
             <v-text-field
                 v-model="patient.father"
-                :readonly="false"
                 density="comfortable"
                 label="Pai"
                 variant="outlined"
@@ -564,7 +574,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12" sm="6">
             <v-text-field
                 v-model="patient.father_profession"
-                :readonly="false"
                 density="comfortable"
                 label="Profissão do Pai"
                 variant="outlined"
@@ -588,9 +597,7 @@ const generateIdadiReport = async () => {
         </template>
       </CardForm>
     </v-form>
-    <br/>
-    <v-divider/>
-    <br/>
+    <v-divider class="my-5"/>
     <v-form v-model="patientRecordFormValid" @submit.prevent="onSubmitPatientRecord">
       <CardForm :loading="loadingPatientRecord" v-model:error-alert="errorAlertPatientRecord"
                 v-model:save-alert="saveAlertPatientRecord"
@@ -631,7 +638,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-textarea
                 v-model="patientRecord.demand_description"
-                :readonly="false"
                 density="comfortable"
                 label="Descrição da Demanda"
                 variant="outlined"
@@ -647,7 +653,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-textarea
                 v-model="patientRecord.instruments_used"
-                :readonly="false"
                 density="comfortable"
                 label="Instrumentos Utilizados"
                 variant="outlined"
@@ -663,7 +668,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-textarea
                 v-model="patientRecord.idadi_analysis"
-                :readonly="false"
                 density="comfortable"
                 label="Idadi Análise"
                 variant="outlined"
@@ -679,7 +683,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-textarea
                 v-model="patientRecord.anamnese_analysis"
-                :readonly="false"
                 density="comfortable"
                 label="Anamnese Análise"
                 variant="outlined"
@@ -695,7 +698,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-textarea
                 v-model="patientRecord.anamnese_result"
-                :readonly="false"
                 density="comfortable"
                 label="Anamnese Resultados"
                 variant="outlined"
@@ -711,7 +713,6 @@ const generateIdadiReport = async () => {
           <v-col cols="12">
             <v-textarea
                 v-model="patientRecord.conclusion"
-                :readonly="false"
                 density="comfortable"
                 label="Conclusão"
                 variant="outlined"
@@ -740,9 +741,7 @@ const generateIdadiReport = async () => {
         </template>
       </CardForm>
     </v-form>
-    <br/>
-    <v-divider/>
-    <br/>
+    <v-divider class="my-5"/>
     <v-form v-model="idadiValuesFormValid" @submit.prevent="onSubmitIdadiValues">
       <CardForm :loading="loadingIdadiValues" v-model:error-alert="errorAlertIdadiValues"
                 v-model:save-alert="saveAlertIdadiValues"
@@ -750,6 +749,42 @@ const generateIdadiReport = async () => {
         <template #title>
           IDADI
         </template>
+        <v-row dense class="px-12 mb-2 justify-xl-center">
+          <v-col>
+            <div class="text-center px-4">
+              <v-dialog
+                  v-model="btnShowIdadiQuestionForm"
+                  transition="dialog-bottom-transition"
+                  fullscreen
+              >
+                <template v-slot:activator="{ props: activatorProps }">
+                  <v-btn
+                      :disabled="!patientRecordFormValid || !patient.id || !idadi.id"
+                      prepend-icon="mdi-form-select"
+                      size="large"
+                      color="purple"
+                      text="Abrir questionário Idadi"
+                      v-bind="activatorProps"
+                      rounded
+                      block
+                  ></v-btn>
+                </template>
+                <v-card>
+                  <v-toolbar border rounded color="purple">
+                    <v-btn
+                        icon="mdi-close"
+                        @click="btnShowIdadiQuestionForm = false"
+                    ></v-btn>
+                    <v-toolbar-title>Idadi - Questionário</v-toolbar-title>
+                  </v-toolbar>
+                  <div class="overflow-y-auto">
+                    <IdadiFormQuestions :idPatient="patient.id"/>
+                  </div>
+                </v-card>
+              </v-dialog>
+            </div>
+          </v-col>
+        </v-row>
         <v-row dense class="px-2 mb-2 justify-xl-center">
           <v-col cols="12" sm="6" class="mt-3" xl="3">
             <v-text-field
@@ -758,10 +793,12 @@ const generateIdadiReport = async () => {
                 variant="outlined" readonly append-inner-icon="mdi-calendar" label="Ultima alteração:"/>
           </v-col>
           <v-col cols="12" sm="6" xl="3" class="mt-3">
-            <v-text-field
-                :model-value="idadi?.protocol_age"
+            <v-number-input
+                v-model="idadi.protocol_age"
                 hide-details
-                variant="outlined" readonly append-inner-icon="mdi-clock-time-eight-outline"
+                clearable
+                control-variant="hidden"
+                variant="outlined" append-inner-icon="mdi-clock-time-eight-outline"
                 label="Idade do protocolo:"/>
           </v-col>
         </v-row>
@@ -879,6 +916,21 @@ const generateIdadiReport = async () => {
         </template>
       </CardForm>
     </v-form>
+    <v-divider class="my-5"/>
+    <v-form>
+      <CardForm>
+        <template #title>
+          PTI - Programa de Terapia Individualizado
+        </template>
+        <Pti/>
+        <template #actions>
+          <v-row dense class="px-2 mx-xl-6">
+
+          </v-row>
+        </template>
+      </CardForm>
+    </v-form>
+
   </div>
 </template>
 

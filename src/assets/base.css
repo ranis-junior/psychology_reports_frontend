@@ -41,6 +41,19 @@
     --color-heading: var(--vt-c-text-light-1);
     --color-text: var(--vt-c-text-light-1);
 
+    /* idadi form question colors */
+    --color-question-form-title-background: #97b2df;
+    --color-question-form-table-header-background: #8aa9ff;
+    --color-question-form-border: #000000;
+    --color-question-form-start-arrow: #23487C;
+    --color-question-form-stop-sign: #da1212;
+    --color-question-form-odd-rows: #e1e1e1;
+
+    /* pti table colors */
+    --color-pti-table-border: #000000;
+
+    --color-pti-table-header-background: #c6bae3;
+
     --section-gap: 160px;
     --color-link: hsla(160, 100%, 37%, 1);
     --color-header-card: rgba(165, 133, 244, 1);

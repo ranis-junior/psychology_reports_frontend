@@ -17,8 +17,8 @@ export const useIdadi = defineStore('idadi', () => {
         return await IdadiService.saveIdadi(idadi)
     }
 
-    const deleteIdadi = async (idsIdadi) => {
-        await IdadiService.deleteIdadi(idsIdadi)
+    const deleteIdadi = async (idIdadi) => {
+        await IdadiService.deleteIdadi(idIdadi)
     }
 
     const generateReport = async (idPatient) => {
