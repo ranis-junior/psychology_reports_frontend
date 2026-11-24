@@ -7,6 +7,15 @@
     width: 100%;
 }
 
+#app:has(.auth-background) {
+    padding: 0;
+}
+
+.auth-background {
+    min-height: 100vh;
+    background: url('https://picsum.photos/1920/1080?random') center / cover no-repeat;
+}
+
 a {
     text-decoration: none;
     color: var(--color-link);

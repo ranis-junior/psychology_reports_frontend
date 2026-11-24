@@ -1,4 +1,13 @@
 <script setup>
+import {useRouter} from 'vue-router'
+import {AuthService} from '@/services/authService.js'
+
+const router = useRouter()
+const logout = () => {
+  AuthService.logout()
+  router.push({name: 'login'})
+}
+
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -30,8 +39,7 @@ const emit = defineEmits(['update:modelValue'])
         <v-icon>mdi-magnify</v-icon>
       </v-btn>
 
-      <v-btn icon>
-        <v-icon>mdi-dots-vertical</v-icon>
+      <v-btn icon="mdi-logout" aria-label="Sair" @click="logout">
       </v-btn>
     </v-app-bar>
   </header>

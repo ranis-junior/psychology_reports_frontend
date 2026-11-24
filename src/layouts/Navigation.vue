@@ -18,8 +18,8 @@ const emit = defineEmits(['update:showDrawer'])
       @update:model-value="val => emit('update:showDrawer', val)"
   >
     <v-list-item
-        prepend-avatar="https://cdn1023.clicrbs.com.br/wp-content/uploads/sites/2/2022/05/Ronnie-James-Dio-1-1200x800.jpg"
-        title="Ronnie James Dio"
+        prepend-icon="mdi-account-circle"
+        title="Menu"
     ></v-list-item>
 
     <v-divider></v-divider>

@@ -1,8 +1,24 @@
 import {createRouter, createWebHistory} from 'vue-router'
+import {AuthService} from '@/services/authService.js'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: [
+        {
+            path: '/login',
+            name: 'login',
+            component: () => import('../views/Login.vue'),
+        },
+        {
+            path: '/register',
+            name: 'register',
+            component: () => import('../views/Register.vue'),
+        },
+        {
+            path: '/verify-email',
+            name: 'verifyEmail',
+            component: () => import('../views/VerifyEmail.vue'),
+        },
         {
             path: '/',
             name: 'listPatients',
@@ -22,6 +38,12 @@ const router = createRouter({
         },
     ],
     scrollBehavior: () => ({top: 0}),
+})
+
+router.beforeEach((to) => {
+    if (to.name === 'login') return AuthService.isAuthenticated() ? {name: 'listPatients'} : true
+    if (to.name === 'register' || to.name === 'verifyEmail') return true
+    if (!AuthService.isAuthenticated()) return {name: 'login', query: {redirect: to.fullPath}}
 })
 
 export default router

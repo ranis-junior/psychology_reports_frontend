@@ -6,6 +6,7 @@ import {createPinia} from 'pinia'
 // vuetify
 import 'vuetify/styles'
 import {createVuetify} from 'vuetify'
+import {pt} from 'vuetify/locale'
 import {aliases, mdi} from 'vuetify/iconsets/mdi'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
@@ -18,6 +19,10 @@ const vuetify = createVuetify({
         ...components,
     },
     directives,
+    locale: {
+        locale: 'pt-BR',
+        messages: {'pt-BR': pt},
+    },
     icons: {
         defaultSet: 'mdi',
         aliases,

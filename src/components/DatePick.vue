@@ -59,17 +59,15 @@ const updateDate = (newValue) => {
             v-bind="props"
         ></v-text-field>
       </template>
-      <v-locale-provider locale="pt-br">
-        <v-date-picker
-            title="Data de Nascimento"
-            header-color="#7b3780"
-            rounded
-            color="blue"
-            :model-value="modelValue"
-            @update:modelValue="updateDate"
-            elevation="5"
-        ></v-date-picker>
-      </v-locale-provider>
+      <v-date-picker
+          title="Data de Nascimento"
+          header-color="#7b3780"
+          rounded
+          color="blue"
+          :model-value="modelValue"
+          @update:modelValue="updateDate"
+          elevation="5"
+      ></v-date-picker>
     </v-menu>
   </div>
 </template>

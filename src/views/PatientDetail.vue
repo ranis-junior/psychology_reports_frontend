@@ -756,6 +756,7 @@ const generateIdadiReport = async () => {
                   v-model="btnShowIdadiQuestionForm"
                   transition="dialog-bottom-transition"
                   fullscreen
+                  :content-props="{ style: { overflowY: 'hidden' } }"
               >
                 <template v-slot:activator="{ props: activatorProps }">
                   <v-btn
@@ -769,7 +770,7 @@ const generateIdadiReport = async () => {
                       block
                   ></v-btn>
                 </template>
-                <v-card>
+                <v-card style="overflow-y: hidden">
                   <v-toolbar border rounded color="purple">
                     <v-btn
                         icon="mdi-close"
@@ -777,7 +778,7 @@ const generateIdadiReport = async () => {
                     ></v-btn>
                     <v-toolbar-title>Idadi - Questionário</v-toolbar-title>
                   </v-toolbar>
-                  <div class="overflow-y-auto">
+                  <div class="overflow-hidden">
                     <IdadiFormQuestions :idPatient="patient.id"/>
                   </div>
                 </v-card>

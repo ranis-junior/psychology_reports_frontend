@@ -1,6 +1,7 @@
 # Logs
 logs
 .env*
+!.env.example
 nginx.conf
 *.log
 *-lock.json

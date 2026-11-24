@@ -39,6 +39,21 @@ const domainScores = computed(() => {
   }))
 })
 
+const virtualRows = computed(() => {
+  const protocolAge = idadi.value.protocol_age
+  return idadiFormQuestions.value.flatMap(item => [
+    {type: 'domain', key: `domain-${item.domain.id}`, domain: item.domain},
+    {type: 'header', key: `header-${item.domain.id}`},
+    ...item.questions.map((question, index) => ({
+      type: 'question', key: `question-${question.id}`, question,
+      disabled: shouldDisableRow(question, protocolAge),
+      showStart: index === 0 || question.initial_start_age_range !== item.questions[index - 1].initial_start_age_range,
+      showEnd: index === item.questions.length - 1 || question.initial_end_age_range !== item.questions[index + 1].initial_end_age_range
+    })),
+    {type: 'score', key: `score-${item.domain.id}`, questions: item.questions}
+  ])
+})
+
 
 onMounted(async () => {
   if (props.idPatient) {
@@ -124,11 +139,10 @@ function getScore(questions) {
   return score
 }
 
-function shouldDisableRow(question) {
+function shouldDisableRow(question, protocolAge) {
   const initialAgeRange = question.initial_start_age_range
   const finalAgeRange = question.initial_end_age_range
 
-  const protocolAge = idadi.value.protocol_age
   return !((protocolAge <= initialAgeRange) && (protocolAge >= finalAgeRange))
 }
 
@@ -141,67 +155,134 @@ function shouldDisableRow(question) {
         type="image, article"
     ></v-skeleton-loader>
   </div>
-  <div class="container" v-else v-for="item in idadiFormQuestions">
-    <div class="title">
-      <h1><b>DOMÍNIO {{ item.domain.name }}</b></h1>
-    </div>
-    <div class="introduction">
-      <div class="introduction-box border-opacity-100 border-right">
-        <div class=" border-thin pa-1">
-          <h2><b>Avalia as habilidades das crianças em interpretar e responder ao seu meio ambiente.</b></h2>
-        </div>
-        <div class="border-thin border-opacity-100 pa-1">
-        <span>
-          As habilidades cognitivas avaliadas pelo instrumento devem estar relacionadas com a formação de
-          conceitos, simbolização, abstração, percepção, atenção, velocidade de processamento da informação,
-          processamento visuoespacial, solução de problemas e memória
-        </span>
-        </div>
-      </div>
-      <div class="introduction-box border-left">
-        <table class="info-table">
-          <thead>
-          <tr>
-            <th colspan="2">Procure a idade em meses do(a) seu
-              filho e o código correspondente às
-              questões a serem respondidas.
-            </th>
-          </tr>
-          <tr>
-            <th>Idade em Meses</th>
-            <th>Código do Item</th>
-          </tr>
+  <div class="container" v-else>
+    <v-virtual-scroll :items="virtualRows" item-key="key" :item-height="76" height="calc(100vh - 72px)" class="questions-scroll">
+      <template #default="{ item }">
+        <template v-if="item.type === 'domain'">
+          <div class="title">
+            <h1><b>DOMÍNIO {{ item.domain.name }}</b></h1>
+          </div>
+          <div class="introduction">
+            <div class="introduction-box border-opacity-100 border-right">
+              <div class=" border-thin pa-1">
+                <h2><b>Avalia as habilidades das crianças em interpretar e responder ao seu meio ambiente.</b></h2>
+              </div>
+              <div class="border-thin border-opacity-100 pa-1">
+                <span>
+                  As habilidades cognitivas avaliadas pelo instrumento devem estar relacionadas com a formação de
+                  conceitos, simbolização, abstração, percepção, atenção, velocidade de processamento da informação,
+                  processamento visuoespacial, solução de problemas e memória
+                </span>
+              </div>
+            </div>
+            <div class="introduction-box border-left">
+              <table class="info-table">
+                <thead>
+                <tr>
+                  <th colspan="2">Procure a idade em meses do(a) seu
+                    filho e o código correspondente às
+                    questões a serem respondidas.
+                  </th>
+                </tr>
+                <tr>
+                  <th>Idade em Meses</th>
+                  <th>Código do Item</th>
+                </tr>
 
-          </thead>
-          <tbody>
-          <tr>
-            <td>36-41 meses</td>
-            <td>C35 a C71</td>
-          </tr>
-          <tr>
-            <td>42-47 meses</td>
-            <td>C35 a C74</td>
-          </tr>
-          <tr>
-            <td>48-53 meses</td>
-            <td>C40 a C80</td>
-          </tr>
-          <tr>
-            <td>54-59 meses</td>
-            <td>C41 a C85</td>
-          </tr>
-          <tr>
-            <td>60-65 meses</td>
-            <td>C51 a C87</td>
-          </tr>
-          <tr>
-            <td>66-72 meses</td>
-            <td>C51 a C90</td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+                </thead>
+                <tbody>
+                <tr>
+                  <td>36-41 meses</td>
+                  <td>C35 a C71</td>
+                </tr>
+                <tr>
+                  <td>42-47 meses</td>
+                  <td>C35 a C74</td>
+                </tr>
+                <tr>
+                  <td>48-53 meses</td>
+                  <td>C40 a C80</td>
+                </tr>
+                <tr>
+                  <td>54-59 meses</td>
+                  <td>C41 a C85</td>
+                </tr>
+                <tr>
+                  <td>60-65 meses</td>
+                  <td>C51 a C87</td>
+                </tr>
+                <tr>
+                  <td>66-72 meses</td>
+                  <td>C51 a C90</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+        <div v-else-if="item.type === 'header'" class="question-row question-header">
+          <div></div>
+          <div>Cód</div>
+          <div>Verificar-se</div>
+          <div>Sim</div>
+          <div>As vezes</div>
+          <div>Ainda não</div>
+          <div></div>
+        </div>
+        <div v-else-if="item.type === 'question'" class="question-row"
+             :class="{ 'disabled-row': item.disabled }">
+          <div class="age-marker">
+            <div v-if="item.showStart">
+              <v-icon>mdi-arrow-right</v-icon><br/>
+              {{ item.question.initial_start_age_range }} - {{ item.question.final_start_age_range }}
+            </div>
+          </div>
+          <div class="question-code">{{ item.question.code }}</div>
+          <div>{{ item.question.description }}</div>
+          <div>
+            <v-checkbox :disabled="item.disabled" color="indigo" v-model="item.question.answer.yes"
+                        @change="v => {
+                          if (v.target.checked) {
+                            item.question.answer.maybe = false
+                            item.question.answer.no = false
+                          }
+                        }" hide-details></v-checkbox>
+          </div>
+          <div>
+            <v-checkbox :disabled="item.disabled" color="orange" v-model="item.question.answer.maybe"
+                        @change="v => {
+                          if (v.target.checked) {
+                            item.question.answer.yes = false
+                            item.question.answer.no = false
+                          }
+                        }" hide-details></v-checkbox>
+          </div>
+          <div>
+            <v-checkbox :disabled="item.disabled" color="red" v-model="item.question.answer.no"
+                        @change="v => {
+                          if (v.target.checked) {
+                            item.question.answer.yes = false
+                            item.question.answer.maybe = false
+                          }
+                        }" hide-details></v-checkbox>
+          </div>
+          <div class="age-marker">
+            <div v-if="item.showEnd">
+              <v-icon color="red" size="28">mdi-alert-octagon</v-icon><br/>
+              {{ item.question.initial_end_age_range }} - {{ item.question.final_end_age_range }}
+            </div>
+          </div>
+        </div>
+        <div v-else-if="item.type === 'score'" class="question-row score-row">
+          <div></div>
+          <div class="score-content">
+            <h3><b>Pontuação:</b></h3>
+            <h3><b>{{ getScore(item.questions) }} Pontos</b></h3>
+          </div>
+          <div></div>
+        </div>
+      </template>
+    </v-virtual-scroll>
     <v-overlay
         v-model="savingAnswers"
         class="align-center justify-center"
@@ -215,120 +296,6 @@ function shouldDisableRow(question) {
           indeterminate
       ></v-progress-circular>
     </v-overlay>
-
-    <v-table class="questions-table">
-      <colgroup>
-        <col style="width: 6%">
-        <col style="width: 3%">
-        <col style="width: 75%">
-        <col style="width: 5%">
-        <col style="width: 2%">
-        <col style="width: 3%">
-        <col style="width: 6%">
-      </colgroup>
-      <thead>
-      <tr>
-        <th/>
-        <th class="text-left">
-          Cód
-        </th>
-        <th class="text-left">
-          Verificar-se
-        </th>
-        <th class="text-left">
-          Sim
-        </th>
-        <th class="text-left">
-          As vezes
-        </th>
-        <th class="text-left">
-          Ainda não
-        </th>
-        <th/>
-      </tr>
-      </thead>
-      <tbody>
-      <tr style="position: relative"
-          v-for="(question, index) in item.questions"
-          :key="question.id"
-          :class="{ 'disabled-row': shouldDisableRow(question) }"
-      >
-        <td>
-          <div
-              v-if="index === 0 || question.initial_start_age_range !== item.questions[index - 1].initial_start_age_range">
-            <v-icon>mdi-arrow-right</v-icon>
-            <br/>
-            {{ question.initial_start_age_range }} - {{ question.final_start_age_range }}
-          </div>
-        </td>
-        <td>{{ question.code }}</td>
-        <td>{{ question.description }}</td>
-        <td>
-          <v-checkbox
-              :disabled="shouldDisableRow(question)"
-              color="indigo"
-              v-model="question.answer.yes"
-              @change="v => {
-                if(v.target.checked) {
-                  question.answer.maybe = false
-                  question.answer.no = false
-                }
-              }"
-              hide-details
-          ></v-checkbox>
-        </td>
-        <td>
-          <v-checkbox
-              :disabled="shouldDisableRow(question)"
-              color="orange"
-              v-model="question.answer.maybe"
-              @change="v => {
-                if(v.target.checked) {
-                  question.answer.yes = false
-                  question.answer.no = false
-                }
-              }"
-              hide-details
-          ></v-checkbox>
-        </td>
-        <td>
-          <v-checkbox
-              :disabled="shouldDisableRow(question)"
-              color="red"
-              v-model="question.answer.no"
-              @change="v => {
-                if(v.target.checked) {
-                  question.answer.yes = false
-                  question.answer.maybe = false
-                }
-              }"
-              hide-details
-          ></v-checkbox>
-        </td>
-        <td>
-          <div
-              v-if="(index !== item.questions.length - 1 && question.initial_end_age_range !== item.questions[index + 1].initial_end_age_range)
-|| (index === item.questions.length - 1)">
-            <v-icon color="red" size="28">mdi-alert-octagon</v-icon>
-            <br/>
-            {{ question.initial_end_age_range }} - {{ question.final_end_age_range }}
-          </div>
-        </td>
-      </tr>
-      </tbody>
-      <tfoot>
-      <tr>
-        <td/>
-        <td colspan="5">
-          <div style="display: flex; justify-content: space-between;" class="px-6">
-            <div><h3><b>Pontuação:</b></h3></div>
-            <div><h3><b>{{ getScore(item.questions) }} Pontos</b></h3></div>
-          </div>
-        </td>
-        <td/>
-      </tr>
-      </tfoot>
-    </v-table>
   </div>
   <v-fab size="x-large" icon class="action-buttons" :loading="savingAnswers || loadingQuestions">
     <v-icon>{{ openOptionsButtons ? 'mdi-close' : 'mdi-plus' }}</v-icon>
@@ -364,7 +331,7 @@ function shouldDisableRow(question) {
   flex-direction: column;
   width: 100% !important;
   margin-top: 0.5rem;
-  margin-bottom: 5rem;
+  position: relative;
 }
 
 .title {
@@ -425,65 +392,68 @@ function shouldDisableRow(question) {
   background: var(--color-question-form-odd-rows);
 }
 
-.questions-table {
-  border: 1px solid var(--color-question-form-border);
+.questions-scroll {
+  width: 100%;
 }
 
-.questions-table th, .questions-table td {
+.questions-scroll :deep(.v-virtual-scroll__container) {
+  width: 100%;
+}
+
+.question-row {
+  display: grid;
+  grid-template-columns: minmax(56px, 4%) minmax(48px, 4%) minmax(220px, 1fr) repeat(3, minmax(72px, 7%)) minmax(60px, 4%);
+  width: 100%;
+  min-width: 640px;
+  min-height: 64px;
+}
+
+.question-row > div {
   border: 1px solid #ccc;
+  padding: 0 0.5rem;
   text-align: left;
+  display: flex;
+  align-items: center;
 }
 
-.questions-table td:first-child {
+.question-row .age-marker {
   text-align: center;
-  border-top: none !important;
-  border-bottom: none !important;
+  justify-content: center;
+  padding: 0 0.25rem;
   background-color: white !important;
-  padding: 0 !important;
 }
 
-.questions-table td:nth-child(2) {
+.question-row .question-code {
   text-align: center;
-  padding: 0 !important;
+  justify-content: center;
   font-weight: bold;
   font-style: italic;
 }
 
-.questions-table td:last-child {
-  text-align: center;
-  border-top: none !important;
-  border-bottom: none !important;
-  background-color: white !important;
-  padding: 0 !important;
-}
-
-/* Header ocupando todas as colunas */
-.questions-table thead > tr:first-child > th {
+.question-header > div {
   background-color: var(--color-question-form-table-header-background);
   font-size: 1.1rem;
+  font-weight: bold;
 }
 
-.questions-table thead > tr:first-child > th:first-child {
+.question-header > div:first-child {
   background-color: transparent;
-  border-top: none !important;
-  border-bottom: none !important;
-  border-left: none !important;
 }
 
-.questions-table thead > tr:first-child > th:last-child {
+.question-header > div:last-child {
   background-color: transparent;
-  border-top: none !important;
-  border-bottom: none !important;
-  border-right: none !important;
 }
 
-/* Header das colunas */
-.questions-table thead th {
-  font-weight: bold !important;
+.score-row {
+  grid-template-columns: minmax(56px, 4%) 1fr minmax(60px, 4%);
 }
 
-/* Linhas ímpares (efeito zebra) */
-.questions-table tbody tr:nth-child(odd) {
+.score-content {
+  justify-content: space-between;
+  padding: 0 1.5rem !important;
+}
+
+.question-row:nth-child(odd):not(.question-header):not(.score-row) {
   background: var(--color-question-form-odd-rows);
 }
 
