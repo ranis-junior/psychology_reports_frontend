@@ -4,9 +4,9 @@ const props = defineProps({
   canExpand: {type: Boolean, default: false},
 })
 
-const saveAlert = defineModel('saveAlert', {default: false, required: true})
-const errorAlert = defineModel('errorAlert', {default: false, required: true})
-const errorCode = defineModel('errorCode', {default: 0, required: true})
+const saveAlert = defineModel('saveAlert', {default: false})
+const errorAlert = defineModel('errorAlert', {default: false})
+const errorCode = defineModel('errorCode', {default: 0})
 const expanded = defineModel('expanded', {default: false})
 
 

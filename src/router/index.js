@@ -28,7 +28,9 @@ const router = createRouter({
             path: '/patientDetail/:idPatient(\\d+)?',
             name: 'patientDetail',
             component: () => import('../views/PatientDetail.vue'),
-            props: true,
+            props: route => ({
+                idPatient: route.params.idPatient ? Number(route.params.idPatient) : undefined,
+            }),
         },
         {
             path: '/programs',

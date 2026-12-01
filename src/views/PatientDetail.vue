@@ -469,7 +469,7 @@ const generateIdadiReport = async () => {
         </v-card>
       </template>
     </v-dialog>
-    <CardForm :save-alert="saveAlertPatientImageProfile" :error-alert="errorAlertPatientImageProfile" error-code="0"
+    <CardForm :save-alert="saveAlertPatientImageProfile" :error-alert="errorAlertPatientImageProfile"
               :loading="loadingPatientImageProfile">
       <template #title>
         Imagem do Perfil
@@ -506,7 +506,7 @@ const generateIdadiReport = async () => {
           Dados do Paciente
         </template>
 
-        <v-row dense class="px-2 mx-xl-6">
+        <v-row density="compact" class="px-2 mx-xl-6">
           <v-col cols="12">
             <v-text-field
                 v-model="patient.name"
@@ -606,7 +606,7 @@ const generateIdadiReport = async () => {
           Relatório de Avaliação Comportamental
         </template>
 
-        <v-row dense class="px-2">
+        <v-row density="compact" class="px-2">
           <v-col cols="12" sm="3" class="mb-3">
             <v-tooltip text="Clique para copiar os dados de outro paciente." location="top">
               <template v-slot:activator="{ props }">
@@ -749,7 +749,7 @@ const generateIdadiReport = async () => {
         <template #title>
           IDADI
         </template>
-        <v-row dense class="px-12 mb-2 justify-xl-center">
+        <v-row density="compact" class="px-12 mb-2 justify-xl-center">
           <v-col>
             <div class="text-center px-4">
               <v-dialog
@@ -786,7 +786,7 @@ const generateIdadiReport = async () => {
             </div>
           </v-col>
         </v-row>
-        <v-row dense class="px-2 mb-2 justify-xl-center">
+        <v-row density="compact" class="px-2 mb-2 justify-xl-center">
           <v-col cols="12" sm="6" class="mt-3" xl="3">
             <v-text-field
                 :model-value="moment(idadi.application_date || new Date(), 'YYYY-MM-DD').format('DD/MM/YYYY')"
@@ -805,7 +805,7 @@ const generateIdadiReport = async () => {
         </v-row>
         <v-divider thickness="5"/>
         <div v-if="$vuetify.display.width > 600">
-          <v-row dense class="px-2 justify-xl-center">
+          <v-row density="compact" class="px-2 justify-xl-center">
             <v-table class="w-xl-75 w-sm-100">
               <thead>
               <tr>
@@ -836,7 +836,11 @@ const generateIdadiReport = async () => {
                         hide-details
                         single-line
                         class="pt-0"
-                    ></v-number-input>
+                    >
+                      <template #label>
+                        <span class="d-sr-only">Escore bruto de {{ item.name }}</span>
+                      </template>
+                    </v-number-input>
                   </v-col>
                 </td>
                 <td>
@@ -850,7 +854,11 @@ const generateIdadiReport = async () => {
                         hide-details
                         single-line
                         class="pt-0"
-                    ></v-number-input>
+                    >
+                      <template #label>
+                        <span class="d-sr-only">Escore padronizado de {{ item.name }}</span>
+                      </template>
+                    </v-number-input>
                   </v-col>
                 </td>
               </tr>
@@ -879,13 +887,17 @@ const generateIdadiReport = async () => {
                     single-line
                     v-model="item.raw_score"
                     class="pt-0"
-                ></v-number-input>
+                >
+                  <template #label>
+                    <span class="d-sr-only">Escore bruto de {{ item.name }}</span>
+                  </template>
+                </v-number-input>
               </div>
             </v-card-text>
           </v-card>
         </div>
         <template #actions>
-          <v-row dense class="px-2 mx-xl-6">
+          <v-row density="compact" class="px-2 mx-xl-6">
             <v-col cols="12" sm="6">
               <v-btn
                   :disabled="!patientRecordFormValid || !patient.id"
@@ -925,7 +937,7 @@ const generateIdadiReport = async () => {
         </template>
         <Pti/>
         <template #actions>
-          <v-row dense class="px-2 mx-xl-6">
+          <v-row density="compact" class="px-2 mx-xl-6">
 
           </v-row>
         </template>

@@ -147,8 +147,12 @@ const removeObjectiveSubtopic = (stimulus_area) => {
               v-model="item.name"
               density="comfortable"
               variant="outlined"
+              single-line
               class="pr-5"
           >
+            <template #label>
+              <span class="d-sr-only">Área de estimulação</span>
+            </template>
             <template #append-inner>
               <v-icon
                   icon="mdi-close-circle"
@@ -167,8 +171,12 @@ const removeObjectiveSubtopic = (stimulus_area) => {
                       v-model="topic.name"
                       density="comfortable"
                       variant="outlined"
+                      single-line
                       class="pr-5"
                   >
+                    <template #label>
+                      <span class="d-sr-only">Objetivo específico</span>
+                    </template>
                     <template #append-inner>
                       <v-icon
                           icon="mdi-close-circle"
@@ -184,9 +192,13 @@ const removeObjectiveSubtopic = (stimulus_area) => {
                           v-model="subtopic.name"
                           density="comfortable"
                           variant="outlined"
+                          single-line
                           prepend-icon="mdi-format-list-bulleted"
                           class="pr-5"
                       >
+                        <template #label>
+                          <span class="d-sr-only">Subtópico do objetivo específico</span>
+                        </template>
                         <template #append-inner>
                           <v-icon
                               icon="mdi-close-circle"
